@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 여행 도우미</title>
+<style>
+:root{--c:#0e8a9a;--c2:#e8f6f8;--o:#ff7a3d;--bg:#f6f8f9;--t:#1d2b33;--m:#6b7b85;--card:#fff;--line:#e2e8eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:linear-gradient(135deg,#0e8a9a,#27b5a0);color:#fff;padding:22px 16px 14px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+nav{display:flex;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5;overflow-x:auto}
+nav button{flex:1;min-width:84px;padding:13px 6px;border:0;background:none;font-size:14px;cursor:pointer;color:var(--m);border-bottom:3px solid transparent;font-family:inherit}
+nav button.on{color:var(--c);border-color:var(--c);font-weight:bold}
+main{max-width:860px;margin:0 auto;padding:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;font-family:inherit}
+.chip.on{background:var(--c);color:#fff;border-color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:16px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--c2);color:var(--c);margin-right:4px}
+.card p{margin:0;font-size:13px;color:var(--m);line-height:1.5}
+.row{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.btn{padding:6px 11px;border-radius:8px;border:1px solid var(--c);background:#fff;color:var(--c);font-size:12px;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn.f{background:var(--c);color:#fff}
+.btn.d{border-color:#d33;color:#d33}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:15px}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.item:last-child{border:0}
+.item .n{flex:1}
+.item small{color:var(--m)}
+.empty{color:var(--m);font-size:13px;padding:6px 0}
+input[type=text],input[type=number],select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1}
+.done{text-decoration:line-through;color:var(--m)}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:var(--o);transition:width .3s}
+.sum{font-size:20px;font-weight:bold;color:var(--o)}
+.tip{padding:8px 0;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<header><h1>🍊 제주 여행 도우미</h1><p>명소·맛집 고르고, 일정 짜고, 준비물·경비까지 한 곳에서</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const PLACES=[
+{n:"성산일출봉",r:"동부",c:"명소",d:"유네스코 세계자연유산. 일출 명소, 왕복 약 1시간 트레킹.",t:"입장료 약 5,000원 · 일출 전 도착 추천"},
+{n:"섭지코지",r:"동부",c:"명소",d:"바다 절벽과 초원이 어우러진 산책 코스. 드라마 촬영지로 유명.",t:"주차 무료 · 석양도 예쁨"},
+{n:"우도",r:"동부",c:"명소",d:"성산항에서 배로 15분. 땅콩아이스크림, 자전거·전기바이크 투어.",t:"배편 신분증 필수"},
+{n:"만장굴",r:"동부",c:"명소",d:"세계 최장급 용암동굴. 여름에도 시원해 더위 피하기 좋음.",t:"내부 약 11~12도, 겉옷 챙기기"},
+{n:"비자림",r:"동부",c:"명소",d:"수백 년 된 비자나무 숲길. 비 오는 날도 운치 있음.",t:"산책 약 1시간"},
+{n:"함덕해수욕장",r:"북부",c:"명소",d:"에메랄드빛 바다와 고운 모래, 근처 카페 거리.",t:"여름 물놀이 · 서우봉 산책 연계"},
+{n:"용두암·용연",r:"북부",c:"명소",d:"공항 근처라 첫날·마지막날 들르기 좋은 해안 명소.",t:"공항에서 차로 10분"},
+{n:"협재해수욕장",r:"서부",c:"명소",d:"비양도가 보이는 맑은 바다. 가족 여행객에게 인기.",t:"일몰 맛집"},
+{n:"한림공원",r:"서부",c:"명소",d:"야자수길, 협재·쌍용굴, 정원이 있는 테마 공원.",t:"반나절 코스"},
+{n:"오설록 티뮤지엄",r:"서부",c:"명소",d:"녹차밭 풍경과 녹차 디저트.",t:"녹차 롤케이크 인기"},
+{n:"송악산",r:"남부",c:"명소",d:"바다·산방산·형제섬이 한눈에 보이는 둘레길.",t:"바람 강함, 모자 주의"},
+{n:"천지연폭포",r:"남부",c:"명소",d:"서귀포 대표 폭포. 야간 조명 산책도 가능.",t:"가볍게 30분"},
+{n:"주상절리대",r:"남부",c:"명소",d:"육각 기둥 모양 암석이 늘어선 해안 절경.",t:"파도 센 날 접근 제한"},
+{n:"한라산 (성판악)",r:"중부",c:"액티비티",d:"백록담까지 왕복 8~10시간. 탐방 예약제.",t:"사전 예약 필수 · 등산 장비 준비"},
+{n:"사려니숲길",r:"중부",c:"액티비티",d:"삼나무 숲 힐링 산책길. 걷기 좋은 평지.",t:"편한 운동화"},
+{n:"올레길 (코스 선택)",r:"전체",c:"액티비티",d:"제주 해안·오름을 잇는 도보길. 1~26코스.",t:"간세 스탬프 모으기"},
+{n:"새별오름",r:"서부",c:"액티비티",d:"가을 억새로 유명, 30분이면 정상. 일몰 맛집.",t:"초보도 가능"},
+{n:"흑돼지 거리 (연동)",r:"북부",c:"맛집",d:"제주시 흑돼지 구이 식당가. 멜젓에 찍어 먹기.",t:"저녁 웨이팅 있음"},
+{n:"고기국수",r:"북부",c:"맛집",d:"돼지 사골 육수의 제주식 국수. 해장 아침 식사로 인기.",t:"아침 일찍 오픈하는 집 많음"},
+{n:"해물라면·전복죽",r:"동부",c:"맛집",d:"성산·구좌 해안가 식당의 신선한 해산물 요리.",t:"전복죽은 한 끼 든든"},
+{n:"갈치조림·고등어회",r:"남부",c:"맛집",d:"서귀포 올레시장 근처 제주 향토 음식.",t:"2인 이상 주문 많음"},
+{n:"동문시장",r:"북부",c:"맛집",d:"야시장 먹거리, 감귤 초콜릿·오메기떡 기념품도 함께.",t:"저녁 야시장 추천"},
+{n:"감귤 카페 / 오름 카페",r:"전체",c:"카페",d:"감귤 에이드, 한라봉 케이크, 오션뷰 카페 투어.",t:"애월·세화·성산 카페 집중"},
+{n:"애월 해안도로 카페",r:"북부",c:"카페",d:"해안 드라이브와 오션뷰 카페가 이어지는 코스.",t:"일몰 시간대 인기"}
+];
+const PACK=["신분증(항공권 예약자 본인)","항공권/숙소 예약 내역","렌터카 예약·운전면허증","충전기·보조배터리","편한 운동화","얇은 바람막이(바람 강함)","선크림·모자·선글라스","우산/우비(변덕스러운 날씨)","멀미약(배·구불구불 도로)","세면도구·수건(숙소 확인)","물놀이용품(여름)","상비약"];
+const TIPS=["렌터카는 공항 인근에서 미리 예약하면 저렴. 성수기엔 2~3개월 전.","한라산 등반은 탐방 예약제 — 날짜 확인 후 미리 예약.","제주는 바람이 강해 해안 명소에서 모자·가벼운 소지품 주의.","동부(성산·우도) / 서부(협재·애월) / 남부(서귀포) 권역으로 묶어 동선 짜기.","섬 날씨가 급변하니 비 오는 날 대비 실내 일정(미술관·박물관) 하나 준비.","식당 웨이팅이 길면 캐치테이블·네이버 예약 확인.","일몰 후 해안·오름 길은 어두우니 안전 주의.","비양도·우도 배편은 기상에 따라 결항될 수 있음."];
+
+const KEY="jejuApp";
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+S=S||{days:3,plan:{},pack:{},budget:[],filterC:"전체",filterR:"전체",q:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const TABS=[["weather","🌤 날씨"],["places","📍 장소"],["plan","🗓 일정"],["pack","🎒 준비물"],["budget","💰 경비"],["tips","💡 팁"]];
+let tab="weather";
+
+function nav(){document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}
+function go(k){tab=k;render()}
+function render(){nav();document.getElementById("main").innerHTML=({weather,places,plan,pack,budget,tips}[tab])();save();if(tab==="weather")loadW()}
+
+const WLOC={"제주시":[33.5097,126.5219],"서귀포":[33.2541,126.5601],"성산":[33.458,126.9425],"한림·협재":[33.394,126.239]};
+const WC=c=>c===0?["☀️","맑음"]:c<=2?["🌤","구름 조금"]:c===3?["☁️","흐림"]:c<=48?["🌫","안개"]:c<=57?["🌦","이슬비"]:c<=67?["🌧","비"]:c<=77?["❄️","눈"]:c<=82?["🌧","소나기"]:c<=86?["❄️","눈 소나기"]:["⛈","뇌우"];
+const WCACHE={};
+function weather(){
+  return `<div class="chips">${Object.keys(WLOC).map(k=>`<span class="chip ${(S.wloc||"제주시")===k?"on":""}" onclick="S.wloc='${k}';render()">${k}</span>`).join("")}</div><div id="wbox"><div class="empty">날씨를 불러오는 중…</div></div>`;
+}
+async function loadW(){
+  const k=S.wloc||"제주시",box=document.getElementById("wbox");
+  try{
+    let d=WCACHE[k];
+    if(!d||Date.now()-d.t>600000){
+      const [la,lo]=WLOC[k];
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FSeoul&forecast_days=7&wind_speed_unit=ms`);
+      if(!r.ok)throw 0;
+      d={t:Date.now(),j:await r.json()};WCACHE[k]=d;
+    }
+    if(tab!=="weather"||(S.wloc||"제주시")!==k)return;
+    const j=d.j,c=j.current,[ic,tx]=WC(c.weather_code),D=j.daily;
+    const wd=["일","월","화","수","목","금","토"];
+    const warn=D.wind_speed_10m_max[0]>=10?"💨 오늘 바람이 강해요. 해안·배편(우도·비양도) 운항을 확인하세요.":D.precipitation_probability_max[0]>=60?"☔ 오늘 비 올 확률이 높아요. 우산과 실내 일정을 준비하세요.":"";
+    box.innerHTML=`<div class="box" style="text-align:center"><div style="font-size:52px">${ic}</div><div class="sum">${Math.round(c.temperature_2m)}°C</div>
+    <div>${tx} · 체감 ${Math.round(c.apparent_temperature)}°C</div><small style="color:var(--m)">습도 ${c.relative_humidity_2m}% · 바람 ${c.wind_speed_10m}m/s</small>
+    ${warn?`<div style="margin-top:10px;color:var(--o)">${warn}</div>`:""}</div>
+    <div class="box"><h3>7일 예보</h3>${D.time.map((t,i)=>{const dt=new Date(t),[e,w]=WC(D.weather_code[i]);
+    return `<div class="item"><span style="width:70px">${i?`${dt.getMonth()+1}/${dt.getDate()}(${wd[dt.getDay()]})`:"오늘"}</span><span>${e}</span><span class="n">${w} <small>☔${D.precipitation_probability_max[i]??0}% · 💨${D.wind_speed_10m_max[i]}m/s</small></span><b>${Math.round(D.temperature_2m_max[i])}° / ${Math.round(D.temperature_2m_min[i])}°</b></div>`}).join("")}</div>
+    <small style="color:var(--m)">데이터: Open-Meteo · 10분마다 갱신</small>`;
+  }catch(e){
+    if(box)box.innerHTML=`<div class="box"><div class="empty">날씨를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div><button class="btn f" onclick="delete WCACHE['${k}'];render()">다시 시도</button></div>`;
+  }
+}
+
+function places(){
+  const cs=["전체","명소","액티비티","맛집","카페"],rs=["전체","북부","동부","남부","서부","중부"];
+  const list=PLACES.filter(p=>(S.filterC==="전체"||p.c===S.filterC)&&(S.filterR==="전체"||p.r===S.filterR||p.r==="전체")&&(!S.q||(p.n+p.d).includes(S.q)));
+  return `<div class="chips">${cs.map(c=>`<span class="chip ${S.filterC===c?"on":""}" onclick="S.filterC='${c}';render()">${c}</span>`).join("")}</div>
+  <div class="chips">${rs.map(c=>`<span class="chip ${S.filterR===c?"on":""}" onclick="S.filterR='${c}';render()">${c}</span>`).join("")}</div>
+  <input type="text" id="q" placeholder="검색 (예: 오름, 바다)" value="${esc(S.q)}" style="width:100%;margin-bottom:12px" oninput="S.q=this.value;render();document.getElementById('q').focus();">
+  <div class="grid">${list.map(p=>`<div class="card"><h3>${p.n}</h3><div><span class="tag">${p.c}</span><span class="tag">${p.r}</span></div><p>${p.d}</p><p>💡 ${p.t}</p>
+  <div class="row"><a class="btn" target="_blank" href="https://map.naver.com/p/search/${encodeURIComponent("제주 "+p.n)}">지도 보기</a><button class="btn f" onclick="addPlan('${p.n}')">일정 추가</button></div></div>`).join("")||'<div class="empty">조건에 맞는 장소가 없어요.</div>'}</div>`;
+}
+function addPlan(n,day){day=day||1;(S.plan[day]=S.plan[day]||[]).push(n);save();toast(`${day}일차에 "${n}" 추가됨`)}
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2b33;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:9";document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
+
+function plan(){
+  let h=`<div class="box">여행 일수: <select onchange="S.days=+this.value;render()">${[1,2,3,4,5,6,7].map(n=>`<option ${n===S.days?"selected":""} value="${n}">${n}일</option>`).join("")}</select></div>`;
+  for(let d=1;d<=S.days;d++){
+    const items=S.plan[d]||[];
+    h+=`<div class="box"><h3>Day ${d}</h3>${items.map((n,i)=>`<div class="item"><span class="n">${i+1}. ${esc(n)}</span>
+    <button class="btn" onclick="mv(${d},${i},-1)">↑</button><button class="btn" onclick="mv(${d},${i},1)">↓</button>
+    <select onchange="mvDay(${d},${i},this.value)">${Array.from({length:S.days},(_,k)=>`<option value="${k+1}" ${k+1===d?"selected":""}>Day ${k+1}</option>`).join("")}</select>
+    <button class="btn d" onclick="rm(${d},${i})">삭제</button></div>`).join("")||'<div class="empty">장소 탭에서 추가하거나 직접 입력하세요.</div>'}
+    <div class="add"><input type="text" id="np${d}" placeholder="직접 입력 (예: 숙소 체크인)" onkeydown="if(event.key==='Enter')addC(${d})"><button class="btn f" onclick="addC(${d})">추가</button></div></div>`;
+  }
+  return h;
+}
+function addC(d){const v=document.getElementById("np"+d).value.trim();if(!v)return;(S.plan[d]=S.plan[d]||[]).push(v);render()}
+function rm(d,i){S.plan[d].splice(i,1);render()}
+function mv(d,i,x){const a=S.plan[d],j=i+x;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function mvDay(d,i,to){to=+to;const [v]=S.plan[d].splice(i,1);(S.plan[to]=S.plan[to]||[]).push(v);render()}
+
+function pack(){
+  const all=[...PACK,...(S.custom||[])];const done=all.filter(x=>S.pack[x]).length;
+  return `<div class="box"><h3>준비물 ${done}/${all.length}</h3><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div>
+  ${all.map(x=>`<label class="item"><input type="checkbox" ${S.pack[x]?"checked":""} onchange="S.pack[${JSON.stringify(x).replace(/"/g,"&quot;")}]=this.checked;render()"><span class="n ${S.pack[x]?"done":""}">${esc(x)}</span></label>`).join("")}
+  <div class="add"><input type="text" id="cp" placeholder="준비물 추가" onkeydown="if(event.key==='Enter')addP()"><button class="btn f" onclick="addP()">추가</button></div></div>`;
+}
+function addP(){const v=document.getElementById("cp").value.trim();if(!v)return;(S.custom=S.custom||[]).push(v);render()}
+
+function budget(){
+  const sum=S.budget.reduce((a,b)=>a+b.amt,0);
+  const cats=["교통","숙박","식비","입장료","쇼핑","기타"];
+  return `<div class="box"><h3>총 지출</h3><div class="sum">${sum.toLocaleString()}원</div>
+  ${S.days?`<small style="color:var(--m)">1일 평균 ${Math.round(sum/S.days).toLocaleString()}원 (${S.days}일 기준)</small>`:""}</div>
+  <div class="box"><div class="add" style="flex-wrap:wrap;margin:0"><select id="bc">${cats.map(c=>`<option>${c}</option>`).join("")}</select>
+  <input type="text" id="bn" placeholder="내용" style="min-width:120px"><input type="number" id="ba" placeholder="금액" style="width:110px" onkeydown="if(event.key==='Enter')addB()"><button class="btn f" onclick="addB()">추가</button></div></div>
+  <div class="box">${S.budget.map((b,i)=>`<div class="item"><span class="tag">${b.c}</span><span class="n">${esc(b.n)||"-"}</span><b>${b.amt.toLocaleString()}원</b><button class="btn d" onclick="S.budget.splice(${i},1);render()">삭제</button></div>`).join("")||'<div class="empty">아직 기록이 없어요.</div>'}</div>`;
+}
+function addB(){const a=+document.getElementById("ba").value;if(!a)return;S.budget.push({c:document.getElementById("bc").value,n:document.getElementById("bn").value.trim(),amt:a});render()}
+
+function tips(){return `<div class="box"><h3>제주 여행 꿀팁</h3>${TIPS.map(t=>`<div class="tip">✔ ${t}</div>`).join("")}</div>
+<div class="box"><h3>유용한 링크</h3><div class="row"><a class="btn" target="_blank" href="https://www.visitjeju.net">비짓제주</a><a class="btn" target="_blank" href="https://www.weather.go.kr">기상청</a><a class="btn" target="_blank" href="https://www.jejuolle.org">제주올레</a></div></div>`}
+
+render();
+</script>
+</body>
+</html>
