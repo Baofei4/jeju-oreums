@@ -1,0 +1,44 @@
+[
+  {
+    "id": "seongsan-ilchulbong",
+    "name": "성산일출봉",
+    "location": "서귀포시 성산읍 성산리 (제주 동쪽 끝)",
+    "region": "동부",
+    "heightM": 180,
+    "relativeHeightM": null,
+    "walkMinutes": { "toTop": "20~30", "roundTrip": "약 60" },
+    "bestSeasons": ["봄", "가을", "겨울"],
+    "seasonNote": "사계절 가능. 일출은 맑은 날이 많은 가을·겨울, 봄 유채꽃 철에는 주변 경치가 더 좋음",
+    "story": "거인 설문대할망이 바위(등경돌)를 등잔대 삼아 불을 밝히던 곳이라는 전설이 전해집니다.",
+    "summary": "바닷속에서 폭발해 생긴 화산으로, 유네스코 세계자연유산에 등재되어 있습니다. 일출을 보려면 해 뜨기 전에 도착하세요.",
+    "mapQuery": "제주 성산일출봉"
+  },
+  {
+    "id": "saebyeol-oreum",
+    "name": "새별오름",
+    "location": "제주시 한림읍 금악리 (애월읍과 맞닿은 서쪽 중산간)",
+    "region": "서부",
+    "heightM": 519,
+    "relativeHeightM": 119,
+    "walkMinutes": { "toTop": "30~40", "roundTrip": "약 60" },
+    "bestSeasons": ["가을", "겨울", "봄"],
+    "seasonNote": "가을(억새), 늦겨울~초봄(들불축제 시기)",
+    "story": "저녁 하늘에 외롭게 뜬 샛별 같다고 해서 '새별'이라 불렀다고 합니다.",
+    "summary": "정상에서 서쪽 바다와 비양도, 한라산이 한눈에 보입니다. 일몰 때 특히 예쁘지만 바람이 센 날이 많으니 겉옷을 챙기세요.",
+    "mapQuery": "제주 새별오름"
+  },
+  {
+    "id": "darangswi-oreum",
+    "name": "다랑쉬오름",
+    "location": "제주시 구좌읍 세화리 (동쪽 중산간)",
+    "region": "동부",
+    "heightM": 382,
+    "relativeHeightM": 227,
+    "walkMinutes": { "toTop": "20~30", "roundTrip": "약 60" },
+    "bestSeasons": ["가을", "봄", "여름"],
+    "seasonNote": "가을(억새), 봄·여름의 초록 풍경도 좋음",
+    "story": "분화구가 보름달처럼 둥글고 깊어 '달랑쉬', 한자로 '월랑봉'이라고도 부릅니다.",
+    "summary": "'오름의 여왕'이라 불리며 깊이 약 115m의 분화구가 인상적입니다. 방문객이 많아 일찍 가면 한적합니다.",
+    "mapQuery": "제주 다랑쉬오름"
+  }
+]
