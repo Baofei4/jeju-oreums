@@ -209,7 +209,7 @@ async function askAI(cfg,a){
 async function showAI(a){
   const box=$("ai"),cfg=(typeof AI_CONFIG!=="undefined")?AI_CONFIG:{enabled:false};
   if(!cfg.enabled||!cfg.endpoint){box.innerHTML="🤖 <b>AI 추천</b> · 연결 안 함 — 규칙으로 고른 결과를 보여 드려요.";return}
-  box.innerHTML="🤖 <b>AI 추천</b> · 불러오는 중… 그동안 규칙 추천을 보여 드려요.";
+  box.innerHTML="🤖 <b>AI 추천</b> · 추천을 고르는 중… 그동안 규칙 추천을 보여 드려요.";
   const same=()=>done&&JSON.stringify(a)===JSON.stringify(A);   // 그 사이에 다시 고르기를 했으면 무시
   try{
     const recs=await askAI(cfg,a);

@@ -20,6 +20,9 @@ config.local.js
 config.*.local.js
 *.local.js
 
+# 테스트 서버가 요청·답을 주고받는 임시 폴더
+.testai/
+
 # 도구가 만드는 폴더·파일
 node_modules/
 .claude/
