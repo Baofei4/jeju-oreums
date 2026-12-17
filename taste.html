@@ -110,6 +110,7 @@ function score(o,a){
   if(o.companions.includes(a.who)){p.who=3;why.push(WHO_TXT[a.who])}
   p.cond=(CONDPTS[a.cond]||{})[o.difficulty]||0;
   if(a.cond==="좀 피곤해요"&&o.difficulty==="쉬움"&&o.minutes<=15)p.cond++;
+  if(a.cond==="좀 피곤해요"&&o.difficulty==="보통")p.cond=-2;
   if(p.cond>0){
     why.push(a.cond==="아주 가뿐해요"?`체력 여유가 있을 때 도전할 만한 ${o.difficulty} 코스고`
       :a.cond==="보통이에요"?`${o.minutes}분 정도의 무난한 코스고`
@@ -124,9 +125,17 @@ function score(o,a){
   if(!reason.endsWith("."))reason=reason.replace(/(고|며)$/,"")+"고 좋아요.";
   return{o,p,total:p.who+p.cond+p.time+p.view,reason};
 }
+/* 제외 규칙: 취향과 맞지 않는 코스는 후보에서 뺀다 */
+const MAXMIN={"반나절":60,"하루":90};
+function excluded(o,a){
+  if(a.cond==="좀 피곤해요"&&o.difficulty==="어려움")return true;
+  return MAXMIN[a.time]!==undefined&&o.minutes>MAXMIN[a.time];
+}
+/* 동점이면 취향 조합마다 순서를 다르게 섞는다(같은 오름만 계속 나오지 않게) */
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function recommend(a){
-  return OREUMS.map((o,i)=>({...score(o,a),i}))
-    .sort((x,y)=>y.total-x.total||y.p.view-x.p.view||x.o.minutes-y.o.minutes||x.i-y.i).slice(0,3);
+  return OREUMS.filter(o=>!excluded(o,a)).map(o=>({...score(o,a),tb:hash(a.who+a.cond+a.time+a.view+o.id)}))
+    .sort((x,y)=>y.total-x.total||y.p.view-x.p.view||x.tb-y.tb).slice(0,3);
 }
 function summary(){
   $("step").textContent="완료";$("fill").style.width="100%";$("home").style.visibility="visible";
