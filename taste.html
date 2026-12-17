@@ -36,6 +36,8 @@ h1{font-size:22px;margin:0 0 6px}
 .card p{margin:6px 0}.why{font-size:14px;line-height:1.5}.meta{font-size:12px;color:var(--m)}
 .ainote{font-size:13px;color:var(--m);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:0 0 14px}
 .course{font-size:14px;line-height:1.5;background:var(--c2);border-radius:8px;padding:8px 10px}
+.ctitle{font-weight:bold;font-size:15px;margin:0 0 4px;padding-right:34px}
+.tip{font-size:13px;color:var(--m)}
 .chk{font-size:12px;background:#fff4e5;color:#b25e00;border:1px solid #ffd7a0;border-radius:6px;padding:4px 8px}
 .card .btn{display:inline-block;flex:none;padding:6px 12px;font-size:13px;text-decoration:none;margin-top:4px}
 </style>
@@ -154,9 +156,10 @@ function summary(){
 
 /* ---- 카드 그리기 ---- */
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-function cardHTML(n,o,reason,extra){
+function cardHTML(n,o,reason,extra,title){
   const chk=(o.needsCheck||[]).filter(x=>x.field!=="summary");
   return `<div class="card"><div class="rank">${n}</div>
+    ${title?`<div class="ctitle">${esc(title)}</div>`:""}
     <h3>${o.name} <small>${o.region} · ${o.minutes}분 · ${o.difficulty}</small></h3>
     <div>${o.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
     <p class="why">💡 ${esc(reason)}</p>${extra||""}
@@ -190,8 +193,8 @@ function validateAI(res){
     if(!o)throw new Error("목록에 없는 오름");
     if(seen.has(o.id))throw new Error("같은 오름이 중복됨");
     seen.add(o.id);
-    if(typeof x.reason!=="string"||!x.reason.trim()||typeof x.course!=="string"||!x.course.trim())throw new Error("이유나 코스 설명이 비어 있음");
-    return{o,reason:x.reason.trim(),course:x.course.trim()};
+    for(const k of ["title","reason","tip","course"])if(typeof x[k]!=="string"||!x[k].trim())throw new Error(k+" 가 비어 있음");
+    return{o,title:x.title.trim(),reason:x.reason.trim(),tip:x.tip.trim(),course:x.course.trim()};
   });
 }
 async function askAI(cfg,a){
@@ -214,7 +217,7 @@ async function showAI(a){
   try{
     const recs=await askAI(cfg,a);
     if(!same())return;
-    $("cards").innerHTML=recs.map((r,n)=>cardHTML(n+1,r.o,r.reason,`<p class="course">🗺 ${esc(r.course)}</p>`)).join("");
+    $("cards").innerHTML=recs.map((r,n)=>cardHTML(n+1,r.o,r.reason,`<p class="course">🗺 ${esc(r.course)}</p><p class="tip">✨ 꿀팁: ${esc(r.tip)}</p>`,r.title)).join("");
     box.innerHTML="🤖 <b>AI 추천</b> · AI가 고른 결과예요. 시간·난이도는 가기 전에 한 번 더 확인하세요.";
   }catch(e){
     if(!same())return;

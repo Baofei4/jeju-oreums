@@ -117,19 +117,23 @@
 ```json
 {
   "recommendations": [
-    { "id": "sammaebong", "reason": "커플이 가볍게 걷기 좋아요.", "course": "10분이면 오르고, 해 질 무렵 바다가 예뻐요." },
-    { "id": "sarabong",   "reason": "...", "course": "..." },
-    { "id": "geum-oreum", "reason": "...", "course": "..." }
+    { "id": "abu-oreum", "title": "...", "reason": "...", "tip": "...", "course": "..." },
+    { "id": "jeoji-oreum", "title": "...", "reason": "...", "tip": "...", "course": "..." },
+    { "id": "keun-nokkome", "title": "...", "reason": "...", "tip": "...", "course": "..." }
   ]
 }
 ```
 
 | 항목 | 내용 |
 |---|---|
-| `recommendations` | 정확히 3개, 좋다고 생각하는 순서 |
+| `recommendations` | 정확히 3개, 취향에 잘 맞는 순서 |
 | `id` | `oreums` 목록에 있는 id |
-| `reason` | 추천 이유 한 문장 (60자 이내) |
-| `course` | 코스 설명 2~3문장 (150자 이내) |
+| `title` | 추천 제목 한 줄 (25자 이내) |
+| `reason` | 추천 이유 정확히 두 문장 (120자 이내) |
+| `tip` | 꿀팁 한 줄 (50자 이내) |
+| `course` | 코스 설명 세 문장, **출발 → 오름 → 근처 들를 곳** 순서 |
+
+화면에는 제목 → 이유 → 코스 → 꿀팁 순서로 보입니다. 쓰는 규칙(확인 필요 항목은 말하지 않기, 비 오는 날은 `rainOk`가 true인 오름만 등)은 [prompts/system-prompt.md](../prompts/system-prompt.md)에 있습니다.
 
 ## 규칙 추천으로 대신하는 경우
 
@@ -144,7 +148,7 @@
 | `timeoutMs` 안에 답이 없음 | 〃 |
 | 추천이 3개가 아니거나 같은 오름이 두 번 나옴 | 〃 |
 | `oreums`에 없는 id가 섞여 있음 | 〃 |
-| `reason`이나 `course`가 비어 있음 | 〃 |
+| `title`, `reason`, `tip`, `course` 중 하나라도 비어 있음 | 〃 |
 
 AI 답의 글자는 HTML로 해석되지 않게 처리해서 화면에 넣습니다.
 
