@@ -1,0 +1,28 @@
+# 비밀 값(API 키, 토큰, 비밀번호)이 들어갈 수 있는 파일은 GitHub에 올리지 않습니다.
+# 주의: config.js 는 사이트가 쓰는 공개 설정이라 올립니다. 키는 config.js 에 넣지 마세요.
+
+# 환경 변수·키 파일
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.*
+secret.*
+credentials*.json
+service-account*.json
+token.json
+.clasprc.json
+
+# 내 컴퓨터에서만 쓰는 설정 (예: 테스트용 서버 주소를 적어 두는 파일)
+config.local.js
+config.*.local.js
+*.local.js
+
+# 도구가 만드는 폴더·파일
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
