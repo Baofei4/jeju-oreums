@@ -210,7 +210,7 @@ function emptyView(){
   $("res").innerHTML=`<div class="empty">${DEFAULT_ART}
     <p class="lt">조건에 맞는 오름을 찾지 못했어요</p>
     <p class="ls">시간이나 컨디션 조건을 조금 바꾸면 더 많은 오름이 나와요.</p>
-    <div class="nav"><button class="btn f" id="change" type="button">취향 바꾸기</button><a class="btn" href="index.html" style="text-decoration:none;text-align:center">홈으로</a></div></div>`;
+    <div class="nav"><button class="btn f" id="change" type="button">입력 바꾸기</button><a class="btn" href="index.html" style="text-decoration:none;text-align:center">홈으로</a></div></div>`;
   $("change").onclick=changeTaste;setShown([]);$("rt").textContent="추천 결과";
 }
 function changeTaste(){runId++;done=false;step=0;render()}   // 답은 그대로 두고 처음 질문으로
@@ -224,7 +224,7 @@ function resultView(list,mode){
   $("res").innerHTML=`${note||few?`<div class="ainote">${[note,few].filter(Boolean).join(" ")}</div>`:""}
   <div id="cards">${cards}</div>
   <div class="share"><input id="nm" maxlength="10" placeholder="받는 사람 이름 (선택)" aria-label="받는 사람 이름"><button class="btn f" id="copy" type="button">결과 복사하기</button></div>
-  <div class="nav"><button class="btn" id="again" type="button">다시 추천 받기</button><button class="btn" id="change" type="button">취향 바꾸기</button></div>
+  <div class="nav"><button class="btn" id="again" type="button">다시 받기</button><button class="btn" id="change" type="button">입력 바꾸기</button></div>
   <div class="nav"><a class="btn" href="index.html" style="text-decoration:none;text-align:center">홈으로</a></div>`;
   $("copy").onclick=copyResult;$("change").onclick=changeTaste;
   $("again").onclick=()=>{offset++;loadResult()};
