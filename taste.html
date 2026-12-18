@@ -261,7 +261,7 @@ function picHTML(o){
   return `<div class="pic">${art}<small>AI로 만든 이미지</small></div>`;
 }
 function cardHTML(n,o,reason,extra,title){
-  const chk=(o.needsCheck||[]).filter(x=>x.field!=="summary");
+  const chk=(o.needsCheck||[]).filter(x=>x.field!=="summary"&&x.field!=="course");
   return `<div class="card">${picHTML(o)}<div class="rank">${n}</div>
     ${title?`<div class="ctitle">${esc(title)}</div>`:""}
     <h3>${o.name}</h3>
