@@ -14,3 +14,13 @@ const AI_CONFIG = {
   timeoutMs: 15000,                            // 이 시간(밀리초) 안에 답이 없으면 규칙 추천으로 대신합니다
   systemPromptUrl: "prompts/system-prompt.md"  // 고정 지시 파일 위치
 };
+
+/**
+ * 오름 도우미(챗봇, chat.html) 연결 설정. AI_CONFIG 와 같은 규칙입니다. 키는 넣지 마세요.
+ */
+const CHAT_CONFIG = {
+  enabled: false,                              // true 로 바꾸면 chat.html 이 아래 주소로 대화를 보냅니다
+  endpoint: "",                                // 내 중계 서버 주소
+  timeoutMs: 20000,
+  systemPromptUrl: "prompts/system-prompt.md"  // B. 코스 도우미 지시가 들어 있는 파일
+};

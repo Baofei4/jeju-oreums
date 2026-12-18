@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오름 도우미 - 제주 여행 도우미</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%2712%27 fill=%27%230e8a9a%27/%3E%3Cpath fill=%27white%27 d=%27M6 6h12a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 18 15h-6l-4 3.5V15H6a1.5 1.5 0 0 1-1.500-1.500v-6A1.500 1.500 0 0 1 6 6z%27/%3E%3C/svg%3E">
+<script src="config.js"></script>
+<style>
+:root{--c:#0e8a9a;--c2:#e8f6f8;--o:#ff7a3d;--bg:#f6f8f9;--t:#1d2b33;--m:#6b7b85;--line:#e2e8eb}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--t)}
+/* 아이콘(런처)을 누르면 대화창이 열리고 닫힌다 */
+#fab{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0;background:var(--c);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:20;transition:transform .15s}
+#fab:hover{transform:scale(1.07)}
+#fab svg{width:30px;height:30px;fill:#fff}
+#fab .x{display:none;font-size:26px;line-height:1}
+#fab.open svg{display:none}#fab.open .x{display:block}
+#panel{position:fixed;right:20px;bottom:92px;width:360px;height:min(560px,calc(100vh - 116px));background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;z-index:19;transform-origin:bottom right;transition:transform .18s,opacity .18s}
+#panel.closed{transform:scale(.85);opacity:0;pointer-events:none;visibility:hidden}
+@media(max-width:520px){#panel{right:8px;left:8px;width:auto;bottom:88px}}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{color:var(--c);font-size:17px}.top a{color:var(--m);font-size:13px;text-decoration:none}
+#log{flex:1;overflow-y:auto;padding:16px;max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.55;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.bot{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.me{align-self:flex-end;background:var(--c);color:#fff;border-bottom-right-radius:4px}
+.wait{color:var(--m)}
+.wait::after{content:"";display:inline-block;width:1.2em;animation:dots 1.2s steps(4) infinite;vertical-align:bottom;overflow:hidden}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.bar{background:#fff;border-top:1px solid var(--line);padding:10px 12px}
+.bar form{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.bar input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px}
+.bar button{padding:0 20px;border:0;border-radius:12px;background:var(--o);color:#fff;font:inherit;font-weight:bold;cursor:pointer}
+.bar button:disabled,.bar input:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:90%}
+.av{flex:none;width:52px;height:52px;background:none;display:flex;align-items:center;justify-content:center;overflow:visible}
+.av svg{width:48px;height:40px}
+.row .msg{max-width:none}
+/* 코스 카드: 대화창 안에서 말풍선 아래에 이어서 보인다 */
+.cardbox{align-self:flex-start;width:calc(100% - 40px);max-width:340px;margin-left:40px;display:flex;flex-direction:column;gap:8px;font-family:"Malgun Gothic",system-ui,sans-serif}
+.cond{font-size:13px;font-weight:bold;color:#1d2b33;background:#fff4c2;border:1px solid #f0d870;border-radius:10px;padding:6px 10px}
+.cc{display:flex;gap:10px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:10px 12px;color:#1d2b33}
+.cc .no{flex:none;width:26px;height:26px;border-radius:50%;background:#f5a300;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.cc b{display:block;font-size:15px}.cc .meta{font-size:12px;color:#555}.cc p{margin:3px 0 0;font-size:13px;line-height:1.4}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;padding:9px;border-radius:10px;font:inherit;font-size:13px;cursor:pointer;border:1px solid #f5a300;background:#fff;color:#8a5a00}
+.acts button.p{background:#f5a300;color:#fff;font-weight:bold}
+.acts button:disabled{opacity:.5;cursor:default}
+/* 가독성 시험용: 글씨는 진하게, 대신 읽기 어렵게 (되돌리려면 이 블록을 지우세요) */
+.msg{font-family:"Brush Script MT","Segoe Script",cursive;font-size:15px;font-style:italic;font-weight:900;letter-spacing:-1.5px;line-height:.95;text-shadow:1px 1px 0 #00ff66,-1px -1px 0 #ff00ff}
+.bot{background:#0000ff;color:#ff0000;border-color:#ff00ff}
+.me{background:#00ff00;color:#ff00aa}
+.wait{color:#ff0000}
+.top b{color:#00ff00;background:#ff0000}.top a{color:#ff00ff}
+.bar input{color:#ff0000;background:#00ffff;font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-weight:900}
+</style>
+</head>
+<body>
+<button id="fab" type="button" aria-label="오름 도우미 열기" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg><span class="x" aria-hidden="true">×</span></button>
+<div id="panel" class="closed" role="dialog" aria-label="오름 도우미">
+<div class="top"><b>오름 도우미</b><a href="index.html">← 홈으로</a></div>
+<div id="log" aria-live="polite"></div>
+<div class="bar"><form id="f"><input id="q" maxlength="200" placeholder="궁금한 오름을 물어보세요" autocomplete="off" aria-label="질문"><button id="send" type="submit">보내기</button></form></div>
+</div>
+<script>
+/* 열 때마다 색이 랜덤으로 바뀐다: 주색(말풍선·제목)과 강조색(보내기 버튼)은 서로 반대 계열, 흰 글씨가 읽히도록 어둡게 */
+(function(){
+  const h=Math.floor(Math.random()*360),r=document.documentElement.style;
+  r.setProperty("--c",`hsl(${h} 62% 32%)`);
+  r.setProperty("--c2",`hsl(${h} 60% 94%)`);
+  r.setProperty("--o",`hsl(${(h+180)%360} 70% 36%)`);
+  r.setProperty("--bg",`hsl(${h} 25% 97%)`);
+  r.setProperty("--line",`hsl(${h} 25% 88%)`);
+})();
+const $=id=>document.getElementById(id),log=$("log");
+/* 사실적으로 그린 꿀벌 (사진이 아니라 SVG 그림): 반투명 날개와 날개맥, 털 난 가슴, 줄무늬 배, 겹눈, 더듬이, 다리 */
+const BEE_SVG=`<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<radialGradient id="bgAb" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffd04a"/><stop offset=".55" stop-color="#e09a12"/><stop offset="1" stop-color="#8a5a05"/></radialGradient>
+<radialGradient id="bgTh" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#f2c15a"/><stop offset=".5" stop-color="#b8821f"/><stop offset="1" stop-color="#4d3207"/></radialGradient>
+<radialGradient id="bgHd" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#5a4a3a"/><stop offset="1" stop-color="#150e08"/></radialGradient>
+<radialGradient id="bgEye" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a8a78"/><stop offset=".35" stop-color="#3b2b1f"/><stop offset="1" stop-color="#0a0604"/></radialGradient>
+<linearGradient id="bgWg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#bcd7e6" stop-opacity=".45"/></linearGradient>
+<clipPath id="bgClip"><ellipse cx="78" cy="58" rx="30" ry="19" transform="rotate(14 78 58)"/></clipPath>
+<filter id="bgFuzz" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+<filter id="bgSh"><feGaussianBlur stdDeviation="1.6"/></filter>
+</defs>
+<g stroke="#2a1b0c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 62 L38 76 L33 86"/><path d="M52 64 L50 79 L47 90"/><path d="M62 66 L66 79 L72 88"/>
+<path d="M44 62 L40 66 M52 64 L52 68 M62 66 L62 70" stroke-width="2.4"/>
+</g>
+<g transform="rotate(-12 52 36)"><ellipse cx="46" cy="22" rx="30" ry="12" fill="url(#bgWg)" stroke="#9fb8c6" stroke-width=".8" transform="rotate(-18 46 22)"/>
+<g stroke="#8fa9b8" stroke-width=".6" fill="none" opacity=".9" transform="rotate(-18 46 22)"><path d="M18 22 H74 M24 17 Q46 12 70 19 M24 27 Q46 31 68 25 M40 11 V33 M54 11 V33"/></g></g>
+<g transform="rotate(8 66 34)"><ellipse cx="74" cy="26" rx="26" ry="10" fill="url(#bgWg)" stroke="#9fb8c6" stroke-width=".8" transform="rotate(-8 74 26)"/>
+<g stroke="#8fa9b8" stroke-width=".6" fill="none" opacity=".9" transform="rotate(-8 74 26)"><path d="M49 26 H99 M55 21 Q76 17 96 23 M55 31 Q76 34 94 29 M68 16 V36 M82 16 V36"/></g></g>
+<ellipse cx="78" cy="58" rx="30" ry="19" transform="rotate(14 78 58)" fill="url(#bgAb)"/>
+<g clip-path="url(#bgClip)"><g fill="#1a110a">
+<path d="M70 36 Q76 58 66 82 L74 84 Q86 58 80 36Z"/><path d="M86 38 Q93 60 84 84 L94 84 Q104 60 96 38Z"/><path d="M103 44 Q108 62 100 82 L112 80 Q118 60 112 44Z"/></g>
+<ellipse cx="72" cy="48" rx="24" ry="6" fill="#fff" opacity=".18" transform="rotate(14 72 48)"/></g>
+<path d="M104 69 L113 73 L104 74Z" fill="#1a110a"/>
+<g filter="url(#bgFuzz)"><ellipse cx="46" cy="52" rx="17" ry="16" fill="url(#bgTh)"/></g>
+<g stroke="#f7d27a" stroke-width=".9" opacity=".7" stroke-linecap="round"><path d="M36 44 l-3-2 M40 40 l-2-3 M46 38 l0-4 M52 40 l2-3 M57 45 l4-1 M33 52 l-4 0 M35 60 l-3 3 M44 66 l-1 4 M54 64 l2 3"/></g>
+<g filter="url(#bgFuzz)"><ellipse cx="26" cy="54" rx="13" ry="12" fill="url(#bgHd)"/></g>
+<ellipse cx="22" cy="49" rx="6.5" ry="8" fill="url(#bgEye)" transform="rotate(-18 22 49)"/><ellipse cx="20" cy="46" rx="1.7" ry="2.6" fill="#fff" opacity=".65" transform="rotate(-18 20 46)"/>
+<ellipse cx="33" cy="52" rx="4.4" ry="6" fill="url(#bgEye)" transform="rotate(-10 33 52)"/>
+<path d="M19 63 Q15 68 18 71 Q22 70 23 65Z" fill="#2a1b0c"/>
+<g stroke="#1a110a" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M18 45 Q10 34 6 24"/><path d="M24 43 Q22 30 26 21"/></g>
+<circle cx="6" cy="23.5" r="2" fill="#1a110a"/><circle cx="26.3" cy="20.5" r="2" fill="#1a110a"/>
+</svg>`;
+function add(text,cls){const d=document.createElement("div");d.className="msg "+cls;d.textContent=text;
+  if(cls.startsWith("bot")){const row=document.createElement("div");row.className="row bot-row";row.style.alignSelf="flex-start";
+    const av=document.createElement("div");av.className="av";av.innerHTML=BEE_SVG;row.append(av,d);log.appendChild(row)}
+  else log.appendChild(d);
+  log.scrollTop=log.scrollHeight;return d}
+add("안녕하세요, 오름 도우미예요. 궁금한 오름을 물어보세요.","bot");
+
+const NOT_READY="지금은 연결되어 있지 않아서 답할 수 없어요.";
+const FAIL="지금은 답하지 못했어요. 잠시 뒤에 다시 물어봐 주세요.";
+const cfg=(typeof CHAT_CONFIG!=="undefined")?CHAT_CONFIG:{enabled:false};
+
+/* 고정 지시(prompts/system-prompt.md 의 B. 코스 도우미)와 대화 내용을 보낸다. 오름 데이터는 서버에 저장된 oreums.json 을 서버가 붙인다. */
+const history=[];                       // {role:"user"|"assistant", text}
+let OR=null;
+async function oreums(){if(!OR){const r=await fetch("oreums.json");if(!r.ok)throw new Error("데이터를 읽지 못함");OR=await r.json()}return OR}
+async function ask(){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),cfg.timeoutMs||20000);
+  try{
+    const sr=await fetch(cfg.systemPromptUrl||"prompts/system-prompt.md",{signal:ctl.signal});
+    if(!sr.ok)throw new Error("고정 지시를 읽지 못함");
+    const system=await sr.text();
+    const r=await fetch(cfg.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({system,input:{messages:history.slice(-12)}}),signal:ctl.signal});
+    if(!r.ok)throw new Error("서버 오류 "+r.status);
+    const j=await r.json();
+    if(!j||typeof j.answer!=="string"||!j.answer.trim())throw new Error("답 형식이 틀림");
+    return {answer:j.answer.trim().slice(0,800),course:await checkCourse(j.course)};
+  }finally{clearTimeout(timer)}
+}
+/* 코스 카드 정보 검사: 목록에 없는 오름이 섞였거나 형식이 틀리면 카드는 버리고 글만 보여 준다 */
+async function checkCourse(c){
+  if(!c||!Array.isArray(c.stops)||c.stops.length<1||c.stops.length>3)return null;
+  const list=await oreums(),seen=new Set(),stops=[];
+  for(const s of c.stops){
+    const o=s&&list.find(o=>o.id===s.id);
+    if(!o||seen.has(o.id)||typeof s.reason!=="string"||!s.reason.trim())return null;
+    seen.add(o.id);stops.push({o,reason:s.reason.trim().slice(0,100)});
+  }
+  return {summary:typeof c.summary==="string"?c.summary.trim().slice(0,60):"",stops};
+}
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+function say(text){add(text,"bot");history.push({role:"assistant",text})}
+/* 코스를 카드로 보여 준다: 조건 요약 → 오름마다 카드 → 버튼 두 개 */
+function showCourse(c){
+  const box=el("div","cardbox");
+  if(c.summary)box.append(el("div","cond","내가 말한 조건: "+c.summary));
+  c.stops.forEach((s,i)=>{
+    const cc=el("div","cc"),info=el("div");
+    const meta=(s.o.needsCheck||[]).some(x=>x.field==="minutes")?"":`오르는 시간 ${s.o.minutes}분 · `;
+    info.append(el("b","",s.o.name),el("span","meta",meta+"난이도 "+s.o.difficulty),el("p","",s.reason));
+    cc.append(el("div","no",String(i+1)),info);box.append(cc);
+  });
+  const acts=el("div","acts"),ok=el("button","p","이 코스로 정하기"),ch=el("button","","조건 바꾸기");
+  ok.type=ch.type="button";
+  const lock=()=>{ok.disabled=ch.disabled=true};
+  ok.onclick=()=>{lock();say("이 코스로 정했어요.\n"+c.stops.map((s,i)=>`${i+1}. ${s.o.name}`).join(" → "))};
+  ch.onclick=()=>{lock();say("어떤 조건을 바꿀까요? 이동수단, 시간, 함께 가는 사람 중에 말씀해 주세요.");$("q").focus()};
+  acts.append(ok,ch);box.append(acts);
+  log.appendChild(box);log.scrollTop=log.scrollHeight;
+  history[history.length-1].text+=" [코스: "+c.stops.map(s=>s.o.name).join(" → ")+(c.summary?" / 조건: "+c.summary:"")+"]";
+}
+const fab=$("fab"),panel=$("panel");
+function toggle(open){const o=open===undefined?panel.classList.contains("closed"):open;
+  panel.classList.toggle("closed",!o);fab.classList.toggle("open",o);fab.setAttribute("aria-expanded",o);
+  fab.setAttribute("aria-label",o?"오름 도우미 닫기":"오름 도우미 열기");if(o){$("q").focus();log.scrollTop=log.scrollHeight}}
+fab.onclick=()=>toggle();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
+if(location.hash==="#open")toggle(true);
+$("f").onsubmit=async e=>{
+  e.preventDefault();
+  const q=$("q").value.trim();if(!q)return;
+  $("q").value="";add(q,"me");history.push({role:"user",text:q});
+  if(!cfg.enabled||!cfg.endpoint){add(NOT_READY,"bot");return}
+  $("q").disabled=$("send").disabled=true;
+  const w=add("생각하는 중","bot wait");
+  try{const a=await ask();w.className="msg bot";w.textContent=a.answer;history.push({role:"assistant",text:a.answer});if(a.course)showCourse(a.course)}
+  catch(err){w.className="msg bot";w.textContent=FAIL;history.pop()}
+  $("q").disabled=$("send").disabled=false;$("q").focus();log.scrollTop=log.scrollHeight;
+};
+</script>
+</body>
+</html>

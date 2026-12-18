@@ -24,8 +24,13 @@ $handler = {
   }
   try {
     $path = [uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
-    if ($ctx.Request.HttpMethod -eq 'POST' -and $path -eq '/api/recommend') {
+    if ($ctx.Request.HttpMethod -eq 'POST' -and ($path -eq '/api/recommend' -or $path -eq '/api/chat')) {
       $body = (New-Object System.IO.StreamReader($ctx.Request.InputStream, $utf8)).ReadToEnd()
+      if ($path -eq '/api/chat') {
+        # chatbot: wrap the request and attach the oreums.json stored on this server
+        $data = [System.IO.File]::ReadAllText((Join-Path $root 'oreums.json'), $utf8).TrimStart([char]0xFEFF)
+        $body = '{"type":"chat","request":' + $body + ',"oreums":' + $data + '}'
+      }
       $id = [guid]::NewGuid().ToString('N')
       [System.IO.File]::WriteAllText((Join-Path $inbox "$id.json"), $body, $utf8)
       $out = Join-Path $outbox "$id.json"
@@ -43,7 +48,7 @@ $handler = {
     if ($ctx.Request.HttpMethod -ne 'GET') { Send $ctx 405 'text/plain' ($utf8.GetBytes('method not allowed')); return }
     if ($path -eq '/') { $path = '/taste.html' }
     if ($path -eq '/config.js') {
-      $js = 'const AI_CONFIG={enabled:true,endpoint:"/api/recommend",model:"local-test-agent",timeoutMs:' + ($WaitSeconds * 1000) + ',systemPromptUrl:"prompts/system-prompt.md"};'
+      $js = 'const AI_CONFIG={enabled:true,endpoint:"/api/recommend",model:"local-test-agent",timeoutMs:' + ($WaitSeconds * 1000) + ',systemPromptUrl:"prompts/system-prompt.md"};' + 'const CHAT_CONFIG={enabled:true,endpoint:"/api/chat",timeoutMs:' + ($WaitSeconds * 1000) + ',systemPromptUrl:"prompts/system-prompt.md"};'
       Send $ctx 200 'text/javascript' ($utf8.GetBytes($js))
       return
     }
