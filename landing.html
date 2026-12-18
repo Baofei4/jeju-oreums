@@ -26,6 +26,13 @@ nav a.l{white-space:nowrap;font-size:13px;color:var(--m);text-decoration:none}
 .hero img{width:100%;border-radius:18px;display:block;box-shadow:0 12px 30px rgba(14,138,154,.18)}
 .cap{font-size:11px;color:var(--m);margin:6px 2px 0;text-align:right}
 section{padding:56px 0}
+.badge{display:inline-block;background:var(--o);color:#fff;font-size:12px;font-weight:bold;padding:2px 10px;border-radius:10px;margin-bottom:8px}
+.shots{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.shots figure{margin:0;width:260px}
+.shots img{width:100%;display:block;border:6px solid #1d2b33;border-radius:26px;background:#fff}
+.shots figcaption{text-align:center;margin-top:10px;font-size:14px}
+.shots figcaption b{display:block;font-size:16px}.shots figcaption span{color:var(--m)}
+.new{background:#fff;border-bottom:1px solid var(--line)}
 h2{font-size:26px;margin:0 0 8px}
 .lead{color:var(--m);margin:0 0 28px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -73,10 +80,20 @@ footer{padding:22px 0;font-size:12px;color:var(--m);text-align:center}
   <div>
     <h1>오늘 갈 오름,<br><em>네 가지만 답하면</em><br>골라 드려요</h1>
     <p>누구와 가는지, 오늘 컨디션은 어떤지, 시간은 얼마나 있는지, 어떤 풍경을 보고 싶은지. 제주 오름 23곳 가운데 지금 취향에 맞는 3곳을 알려 드립니다.</p>
-    <div class="btns"><a class="btn" href="taste.html">내 취향으로 추천 받기</a><a class="btn o" href="index.html">오름 목록 둘러보기</a></div>
+    <div class="btns"><a class="btn" href="taste.html">지금 써 보기</a><a class="btn o" href="index.html">오름 목록 둘러보기</a></div>
   </div>
   <div><img src="images/seongsan-ilchulbong.jpg" alt="바다 위로 해가 뜨는 오름 그림"><p class="cap">AI로 만든 이미지</p></div>
 </div></header>
+
+<section class="new"><div class="wrap">
+  <span class="badge">새 기능</span>
+  <h2>취향만 고르면 오름 3곳을 추천해 드려요</h2>
+  <p class="lead">고르는 데 1분이면 충분합니다. 결과에는 이미지와 오르는 시간, 난이도, 추천 이유가 함께 나와요.</p>
+  <div class="shots">
+    <figure><img src="images/screen-taste.jpg" alt="취향 입력 화면: 누구와 가나요?"><figcaption><b>1. 취향 입력</b><span>네 가지 질문에 눌러서 답해요.</span></figcaption></figure>
+    <figure><img src="images/screen-result.jpg" alt="추천 결과 화면: 지미봉 카드"><figcaption><b>2. 추천 결과</b><span>카드마다 이유가 붙어 있어요.</span></figcaption></figure>
+  </div>
+</div></section>
 
 <section><div class="wrap">
   <h2>이렇게 써요</h2>
@@ -132,7 +149,7 @@ footer{padding:22px 0;font-size:12px;color:var(--m);text-align:center}
 <section class="cta"><div class="wrap">
   <h2>오늘은 어느 오름으로 갈까요</h2>
   <p>네 가지만 답하면 됩니다.</p>
-  <a class="btn" href="taste.html">추천 받기</a>
+  <a class="btn" href="taste.html">지금 써 보기</a>
 </div></section>
 
 <footer>제주 여행 도우미 · 오름 정보는 가기 전에 한 번 더 확인해 주세요.</footer>
